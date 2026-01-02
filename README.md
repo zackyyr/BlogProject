@@ -1,36 +1,153 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next.js + Sanity Blog Starter
 
-## Getting Started
+README ini berisi langkah-langkah praktis untuk membangun **blog site** menggunakan **Next.js** sebagai frontend dan **Sanity** sebagai headless CMS.
 
-First, run the development server:
+---
 
+## Tech Stack
+- Next.js (App Router)
+- Sanity CMS
+- Tailwind CSS
+- Vercel (deployment)
+
+---
+
+## Actionable Steps
+
+### 1. Install Next.js
+Buat project Next.js terlebih dahulu:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx create-next-app@latest nama-project
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Masuk ke folder project:
+```bash
+cd nama-project
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 2. Install Sanity di dalam project Next.js
+Jalankan:
+```bash
+npm create sanity@latest -- --template clean --create-project "namaProjectDisini" --dataset production
+```
 
-## Learn More
+Catatan penting:
+- Saat ditanya apakah Sanity mau dikonfigurasi otomatis, **disarankan pilih `No`** kalau tujuan belajar.
+- Setelah install, akan ada folder `sanity/`.
+- Di dalamnya terdapat `schemaTypes/` → tempat mendefinisikan model (Post, Author, Category, dll).
 
-To learn more about Next.js, take a look at the following resources:
+Untuk bikin schema:
+- Baca dokumentasi Sanity (keyword: **Schema Cheat Sheet**).
+- Setelah schema dibuat, **WAJIB** di-export ke:
+```ts
+// sanity/schemaTypes/index.ts
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3. Integrasi Sanity ke Frontend (Next.js)
+Install Sanity client:
+```bash
+npm i next-sanity
+```
 
-## Deploy on Vercel
+Buat file helper, misalnya `sanity.ts`:
+```ts
+import { createClient } from "next-sanity";
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+export const client = createClient({
+  projectId: "YOUR-PROJECT-ID",
+  dataset: "production",
+  apiVersion: "2024-01-01",
+  useCdn: false,
+});
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+### 4. Fetch Data dari Sanity
+Di halaman mana pun (server component recommended), buat function async:
+```ts
+async function getData() {
+  const query = `/* GROQ query di sini */`;
+  const data = await client.fetch(query);
+  return data;
+}
+```
+
+Gunakan hasilnya langsung di component.
+
+---
+
+### 5. Menampilkan Konten Artikel (Rich Content)
+Install dependency berikut:
+```bash
+npm install @sanity/image-url
+npm install @portabletext/react
+npm install -D @tailwindcss/typography
+```
+
+Fungsi masing-masing:
+- `@sanity/image-url` → generate URL image dari Sanity
+- `@portabletext/react` → render rich text Sanity
+- `@tailwindcss/typography` → styling konten artikel
+
+Update `globals.css` dan **pastikan**:
+- Tailwind Typography aktif
+- Gunakan `dark:prose-invert` untuk dark mode
+
+Biasanya butuh file:
+```ts
+tailwind.config.ts
+```
+
+---
+
+### 6. Deploy Next.js ke Vercel
+Folder `sanity/` **tidak boleh ikut ter-deploy** ke Vercel.
+
+Buat file:
+```txt
+.vercelignore
+```
+
+Isi:
+```txt
+sanity
+```
+
+---
+
+### 7. Deploy Sanity Studio
+Masuk ke folder sanity:
+```bash
+cd sanity
+npm run deploy
+```
+
+- Tentukan hostname (bebas, tapi unik)
+- Sanity Studio akan online
+
+---
+
+### 8. ISR / Revalidation
+Jangan lupa set revalidation di page:
+```ts
+export const revalidate = 30;
+```
+
+Artinya:
+- Data akan di-refresh tiap 30 detik (Incremental Static Regeneration)
+
+---
+
+## Notes
+- Gunakan **Server Components** untuk fetch data (lebih clean & cepat).
+- GROQ adalah kunci utama → biasakan nulis query rapi.
+- Pisahkan logic fetch & UI.
+
+---
+
+Gas build. Jangan overthinking. 🚀

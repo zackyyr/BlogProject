@@ -1,0 +1,33 @@
+Actionable steps to get started for a blog site : 
+1. install next js
+2. didalam folder next.js, install sanity dengan : npm create sanity@latest -- --template clean --create-project "namaProjectDisini" --dataset production
+- nanti ada pilihan mau dikonfigurasiin apa engga sanity-nya, sangat disarankan kalo bagia yang mau belajar buat pilih "no".
+- pas udah ke-install, dalam situ ada schemaTypes which is tempat model yang mau di buat di sanity studio nanti 
+- untuk membuat schemanya, bisa baca2 dokumentasi seperti "Schema Cheat Sheet"
+- jangan lupa masukin hasil schema tadi ke schemaTypes/index.ts
+3. Untuk mengintegrasikan ke frontend, harus menggunakan sanity client. Caranya adalah install : npm i next-sanity.
+- setelah itu bikin sanity.ts, yang dimana isinya adalah : 
+        import { createClient } from "next-sanity";
+
+        export const client = createClient({
+            projectId: "YOUR-PROJECT-ID",
+            dataset: "production",
+            apiVersion: "2024-01-01",
+            useCdn: false,
+        });
+
+4. setelah membuat client helper, bisa diintegrasikan ke dalam halaman manapun. 
+- untuk memunculkan datanya, bikin function baru yang berisi querynya menggunakan async function getData() { const query = ``}
+5. Ketika mau nampilin isi artikelnya, install ini : 
+    -> npm install @sanity/image-url : untuk..
+    -> npm install @portabletext/react : untuk..
+    -> npm install -D @tailwindcss/typography lalu update globals.cssnya : untuk ..
+
+    take a notes : 
+    -> biasanya install tailwind typograpy ini perlu bikin tailwind.config.ts, dan gaboleh lupa dark:prose-invert
+
+6. ketika mau deploy project nya di vercel, sanity folder gabisa di deploy jadi harus bikin .vercelignore yang isinya sanity.
+7. deploy sanity : 
+    - masuk ke folder sanity, jalanin npm run deploy
+    - namain hostnamenya
+8. jangan lupa revalidate pake export const revalidate = 30;
